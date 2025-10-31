@@ -31,7 +31,7 @@
           </NuxtLink>
           <button 
             class="btn btn-danger" 
-            @click="deletePost(post.id)"
+            @click="handleDelete(post.id)"
           >
             Удалить
           </button>
@@ -45,13 +45,37 @@
 import { useBlogStore } from '@/stores/posts/post'
 
 const blogStore = useBlogStore()
-const posts = blogStore.getAllPosts
+const posts = ref(blogStore.getAllPosts)
 
-const deletePost = (id: number) => {
-  if (confirm('Вы уверены, что хотите удалить этот пост?')) {
-    blogStore.deletePost(id)
-  }
+// Принудительное обновление каждые 100мс при удалении
+const forceUpdate = ref(0)
+
+const handleDelete = (id: number) => {
+  if (!confirm('Удалить пост?')) return
+  
+  blogStore.deletePost(id)
+  
+  // Форсируем обновление
+  const interval = setInterval(() => {
+    posts.value = [...blogStore.getAllPosts]
+    forceUpdate.value++
+  }, 100)
+  
+  setTimeout(() => {
+    clearInterval(interval)
+    posts.value = [...blogStore.getAllPosts]
+  }, 1000)
 }
+
+// Обновляем при любых изменениях
+watch(() => blogStore.getAllPosts, (newPosts) => {
+  posts.value = newPosts
+}, { deep: true })
+
+// Обновляем при монтировании
+onMounted(() => {
+  posts.value = [...blogStore.getAllPosts]
+})
 
 const formatDate = (date: Date) => {
   return new Date(date).toLocaleDateString('ru-RU', {
@@ -105,12 +129,14 @@ const formatDate = (date: Date) => {
   margin: 0 0 1rem 0;
   color: #333;
   font-size: 1.25rem;
+  word-break: break-all;
 }
 
 .post-excerpt {
   color: #666;
   margin-bottom: 1rem;
   line-height: 1.5;
+  word-break: break-all;
 }
 
 .post-meta {

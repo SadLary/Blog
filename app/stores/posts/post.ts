@@ -106,15 +106,20 @@ export const useBlogStore = defineStore('blog', () => {
     return updatedPost
   }
 
-  const deletePost = (id: number): boolean => {
-    const postIndex = posts.value.findIndex(post => post.id === id)
-    
-    if (postIndex === -1) return false
+const deletePost = (id: number): boolean => {
+  const postIndex = posts.value.findIndex(post => post.id === id)
+  
+  if (postIndex === -1) return false
 
-    posts.value.splice(postIndex, 1)
-    saveToStorage()
-    return true
-  }
+  // Удаляем пост из массива
+  posts.value.splice(postIndex, 1)
+  
+  // Сохраняем в localStorage
+  saveToStorage()
+  
+  console.log(`Пост с ID ${id} удален. Осталось постов: ${posts.value.length}`)
+  return true
+}
 
   // Функция для принудительной перезагрузки данных
   const reloadFromStorage = (): void => {

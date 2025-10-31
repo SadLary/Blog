@@ -108,6 +108,7 @@ const formatDate = (date: Date) => {
   margin: 0 0 1rem 0;
   color: #333;
   font-size: 2rem;
+  word-break: break-all;
 }
 
 .post-meta {
@@ -119,6 +120,10 @@ const formatDate = (date: Date) => {
   line-height: 1.6;
   color: #333;
   margin-bottom: 2rem;
+}
+
+.post-body > p {
+  word-break: break-all;
 }
 
 .post-actions {
